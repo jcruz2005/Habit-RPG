@@ -99,8 +99,8 @@ habit-tracker/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Jcruz2005/habit-rpg.git
-cd habit-rpg
+git clone https://github.com/jcruz2005/Habit-RPG.git
+cd Habit-RPG
 ```
 
 ### 2. Set up the database
