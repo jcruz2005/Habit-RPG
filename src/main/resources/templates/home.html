@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:hx="http://www.w3.org/2001/htmx">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Mini doughnut chart — weekly progress
+        let weeklyChart = null;
+        function renderWeeklyChart() {
+            const completed = parseInt(document.getElementById('chart-completed')?.textContent || '0');
+            const total = parseInt(document.getElementById('chart-total')?.textContent || '1');
+            const remaining = total - completed;
+
+            const ctx = document.getElementById('weeklyChart');
+            if (!ctx) return;
+
+            if (weeklyChart) weeklyChart.destroy();
+
+            weeklyChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completados', 'Pendientes'],
+                    datasets: [{
+                        data: [completed, remaining > 0 ? remaining : 0],
+                        backgroundColor: ['#5BAD7A', '#F0E6DE'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    cutout: '65%',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        duration: 400
+                    }
+                }
+            });
+        }
+
+        // Render chart on load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderWeeklyChart();
+        });
+
+        // Re-render chart after HTMX swap (habit completion)
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            renderWeeklyChart();
+        });
+
+        // Profile dropdown toggle
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-btn');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+    </script>
+    <style>
+        .pixel-home-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: var(--gb-space-5);
+            align-items: start;
+        }
+
+        @media (max-width: 640px) {
+            .pixel-home-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .habit-row {
+            display: flex;
+            align-items: center;
+            gap: var(--gb-space-3);
+            padding: var(--gb-space-3) var(--gb-space-4);
+            background-color: var(--gb-surface);
+            border: var(--gb-border) var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            box-shadow: var(--gb-shadow-sm);
+            transition: transform var(--gb-transition),
+                        box-shadow var(--gb-transition),
+                        background-color var(--gb-transition);
+            position: relative;
+            z-index: 0;
+        }
+
+        .habit-row:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: var(--gb-shadow-md);
+        }
+
+        .habit-row.habit-completed {
+            background-color: var(--gb-success);
+            border-color: #3d8a56;
+        }
+
+        .habit-row.habit-completed .habit-name,
+        .habit-row.habit-completed .habit-meta {
+            color: var(--gb-text-inv);
+        }
+
+        .habit-check-btn {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-lg);
+            background-color: var(--gb-bg-light);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            transition: background-color var(--gb-transition),
+                        transform var(--gb-transition);
+            color: var(--gb-teal);
+        }
+
+        .habit-check-btn:hover {
+            background-color: var(--gb-peach);
+            transform: scale(1.05);
+        }
+
+        .habit-row.habit-completed .habit-check-btn {
+            background-color: rgba(255,255,255,0.25);
+            border-color: var(--gb-text-inv);
+            color: var(--gb-text-inv);
+        }
+
+        .habit-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .habit-name {
+            font-size: var(--gb-fs-sm);
+            font-family: var(--gb-font);
+            color: var(--gb-teal);
+            text-transform: uppercase;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .habit-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--gb-space-2);
+            margin-top: 2px;
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-text-muted);
+        }
+
+        .habit-streak {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-family: var(--gb-font);
+        }
+
+        .stats-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--gb-space-4);
+            position: sticky;
+            top: 80px;
+        }
+
+        .stat-card-compact {
+            display: flex;
+            align-items: center;
+            gap: var(--gb-space-3);
+            padding: var(--gb-space-3) var(--gb-space-4);
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-sm);
+        }
+
+        .stat-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .stat-label {
+            font-size: var(--gb-fs-xs);
+            font-family: var(--gb-font);
+            color: var(--gb-text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: var(--gb-fs-base);
+            font-family: var(--gb-font);
+            color: var(--gb-teal);
+            font-weight: bold;
+        }
+
+        .empty-habits {
+            text-align: center;
+            padding: var(--gb-space-6) var(--gb-space-4);
+        }
+
+        .empty-habits .empty-icon {
+            font-size: 32px;
+            margin-bottom: var(--gb-space-3);
+            opacity: 0.5;
+        }
+
+        .empty-habits p {
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-text-muted);
+            margin-bottom: var(--gb-space-4);
+        }
+
+        /* Profile dropdown */
+        .profile-menu-container {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-md);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-decoration: none;
+            background: none;
+            border: none;
+            border-bottom: 2px solid var(--gb-teal);
+            cursor: pointer;
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-dropdown a:last-child,
+        .profile-dropdown button:last-child {
+            border-bottom: none;
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown .logout-btn {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="pixel-skip-link">Saltar al contenido principal</a>
+
+    <nav class="pixel-nav" role="navigation" aria-label="Navegación principal">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link active">INICIO</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link">TIENDA</a>
+                
+                <!-- Profile dropdown -->
+                <div class="profile-menu-container">
+                    <button id="profile-btn" class="profile-btn" onclick="toggleProfileMenu()">
+                        <img src="/img/pixel/shield.svg" alt="" width="14" height="14">
+                        <span>MI CUENTA</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="profile-dropdown" class="profile-dropdown">
+                        <a href="/profile">PERFIL</a>
+                        <a href="/habits">HABITOS</a>
+                        <a href="/achievements">LOGROS</a>
+                        <a href="/dashboard">DATOS</a>
+                        <a href="/logout" class="logout-btn">SALIR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" style="max-width: 960px; margin: 0 auto; padding: 16px;" role="main">
+
+        <!-- Welcome banner -->
+        <div class="pixel-card" style="margin-bottom: var(--gb-space-5); text-align: center;">
+            <img src="/img/sprites/heart.svg" alt="" width="48" height="48" style="margin-bottom: 8px;">
+            <h1 class="pixel-title" style="margin-bottom: var(--gb-space-2); font-size: var(--gb-fs-xl);"
+                th:text="'¡HOLA ' + ${user.name} + '!'">¡HOLA!</h1>
+            <p style="margin-bottom: var(--gb-space-2); font-size: var(--gb-fs-xs);"
+               th:text="'RANGO: ' + ${profile.title}">RANGO: NOVATO</p>
+            <div class="pixel-progress pixel-progress-sm" style="margin-top: var(--gb-space-3); max-width: 400px; margin-left: auto; margin-right: auto;">
+                <div class="pixel-progress-fill" th:style="'width: ' + ${profile.xpPercentage} + '%'"></div>
+            </div>
+            <p style="margin-top: var(--gb-space-2); font-size: var(--gb-fs-xs);"
+               th:text="${#numbers.formatDecimal(profile.xpPercentage, 1, 0)} + '% AL SIGUIENTE NIVEL'">0% AL SIGUIENTE NIVEL</p>
+        </div>
+
+        <!-- Today mission progress -->
+        <div class="pixel-card" style="margin-bottom: var(--gb-space-5);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <img src="/img/sprites/heart-full.svg" alt="" width="20" height="20">
+                    <div>
+                        <p class="pixel-subtitle" style="margin-bottom: 0;">MISION HOY</p>
+                        <p style="font-size: var(--gb-fs-xs); margin-top: var(--gb-space-1);"
+                           th:text="${completedToday} + '/' + ${totalHabits} + ' COMPLETADOS'">0/0 COMPLETADOS</p>
+                    </div>
+                </div>
+                <div class="pixel-badge" th:text="${totalHabits > 0} ? ${#numbers.formatDecimal((completedToday * 100.0 / totalHabits), 1, 0)} + '%' : '0%'">0%</div>
+            </div>
+            <div class="pixel-progress" style="margin-top: var(--gb-space-3);">
+                <div class="pixel-progress-fill" style="background-color: var(--gb-success);"
+                     th:style="'width: ' + (${totalHabits > 0} ? ${(completedToday * 100 / totalHabits)} : 0) + '%'"></div>
+            </div>
+        </div>
+
+        <!-- 2-COLUMN GRID: HABITS | STATS -->
+        <div class="pixel-home-grid">
+
+            <!-- LEFT COLUMN: Daily habits -->
+            <section aria-label="Mis hábitos de hoy">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--gb-space-4);">
+                    <h2 class="pixel-subtitle" style="margin-bottom: 0;">HABITOS DEL DIA</h2>
+                    <a href="/habits/new?from=home" class="pixel-btn pixel-btn-sm">+ NUEVO</a>
+                </div>
+
+                <!-- Habit list -->
+                <div id="habits-list" style="display: flex; flex-direction: column; gap: var(--gb-space-3);">
+                    <th:block th:each="data : ${habitDataList}">
+                        <div th:replace="~{fragments/habit-row :: habitRow(${data.habit}, ${data.isCompleted}, ${data.streak})}"></div>
+                    </th:block>
+                </div>
+
+                <!-- Empty state -->
+                <div th:if="${#lists.isEmpty(habitDataList)}" class="pixel-card empty-habits">
+                    <img src="/img/pixel/sword.svg" alt="" width="48" height="48" class="empty-icon">
+                    <p>SIN MISIONES ASIGNADAS</p>
+                    <a href="/habits/new?from=home" class="pixel-btn">CREAR PRIMER HABITO</a>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Stats panel -->
+            <aside class="stats-panel" aria-label="Estadísticas">
+
+                <!-- Compact stat cards -->
+                <div class="stat-card-compact">
+                    <img src="/img/pixel/star.svg" alt="" width="18" height="18" class="stat-icon">
+                    <div>
+                        <div class="stat-label">NIVEL</div>
+                        <div class="stat-value" th:text="${profile.level}">1</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-compact">
+                    <img src="/img/pixel/sword.svg" alt="" width="18" height="18" class="stat-icon">
+                    <div>
+                        <div class="stat-label">XP</div>
+                        <div class="stat-value" th:text="${profile.xp}">0</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-compact">
+                    <img src="/img/pixel/gem.svg" alt="" width="18" height="18" class="stat-icon">
+                    <div>
+                        <div class="stat-label">GEMAS</div>
+                        <div class="stat-value" th:text="${profile.gems}">100</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-compact">
+                    <img src="/img/pixel/fire.svg" alt="" width="18" height="18" class="stat-icon">
+                    <div>
+                        <div class="stat-label">RACHA</div>
+                        <div class="stat-value" th:text="${completedToday} + '/' + ${totalHabits}">0/0</div>
+                    </div>
+                </div>
+
+                <!-- Mini weekly chart -->
+                <div class="pixel-card" style="padding: var(--gb-space-3); text-align: center;">
+                    <p class="pixel-subtitle" style="font-size: var(--gb-fs-xs); margin-bottom: var(--gb-space-2);">PROGRESO</p>
+                    <div style="width: 120px; height: 120px; margin: 0 auto; position: relative;">
+                        <canvas id="weeklyChart"></canvas>
+                        <!-- Hidden data for chart JS -->
+                        <span id="chart-completed" th:text="${completedToday}" style="display:none;">0</span>
+                        <span id="chart-total" th:text="${totalHabits}" style="display:none;">0</span>
+                    </div>
+                    <p style="font-size: var(--gb-fs-xs); margin-top: var(--gb-space-2); color: var(--gb-text-muted);"
+                       th:text="${completedToday} + '/' + ${totalHabits} + ' HOY'">0/0 HOY</p>
+                </div>
+
+            </aside>
+
+        </div><!-- /pixel-home-grid -->
+
+    </main>
+</body>
+</html>

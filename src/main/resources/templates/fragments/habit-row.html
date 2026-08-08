@@ -1,0 +1,39 @@
+<!--
+    Habit Row — compact inline card for home page
+    ================================================
+    Decision: Single-row layout with checkbox, name, category badge,
+    and streak counter. HTMX swaps only this row on completion.
+    WCAG: checkbox is a <button> with aria-label for screen readers.
+    Reference: WCAG 2.5.5 (Target Size), 4.1.2 (Name, Role, Value).
+-->
+<div th:fragment="habitRow(habit, isCompleted, streak)"
+     th:attr="id='habit-' + ${habit.id}"
+     class="habit-row"
+     th:classappend="${isCompleted} ? 'habit-completed' : ''">
+
+    <!-- Complete toggle button -->
+    <form th:hx-post="@{/api/habits/{id}/complete(id=${habit.id})}"
+          hx-swap="outerHTML"
+          th:attr="hx-target='#habit-' + ${habit.id}"
+          style="display: contents;">
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+        <button type="submit" class="habit-check-btn"
+                th:aria-label="${isCompleted} ? 'Desmarcar hábito ' + ${habit.name} : 'Completar hábito ' + ${habit.name}">
+            <span th:text="${isCompleted} ? '✓' : '○'">○</span>
+        </button>
+    </form>
+
+    <!-- Habit info -->
+    <div class="habit-info">
+        <div class="habit-name" th:text="${habit.name}">NOMBRE DEL HABITO</div>
+        <div class="habit-meta">
+            <span class="pixel-badge pixel-badge-accent" style="font-size: 6px; padding: 2px 4px;"
+                  th:text="${habit.category}" th:if="${habit.category != null}">CATEGORIA</span>
+            <span class="habit-streak">
+                <img th:if="${streak > 0}" src="/img/pixel/fire.svg" alt="" width="10" height="10">
+                <img th:if="${streak <= 0}" src="/img/pixel/potion.svg" alt="" width="10" height="10">
+                <span th:text="${streak} + 'd'">0d</span>
+            </span>
+        </div>
+    </div>
+</div>

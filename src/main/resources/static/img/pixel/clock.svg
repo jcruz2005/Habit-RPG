@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Clock/Pending Icon -->
+  <!-- Clock face circle -->
+  <rect x="3" y="0" width="10" height="2" fill="#6C5B7B"/>
+  <rect x="1" y="2" width="14" height="2" fill="#6C5B7B"/>
+  <rect x="0" y="4" width="16" height="2" fill="#6C5B7B"/>
+  <rect x="0" y="6" width="16" height="2" fill="#6C5B7B"/>
+  <rect x="0" y="8" width="16" height="2" fill="#6C5B7B"/>
+  <rect x="0" y="10" width="16" height="2" fill="#6C5B7B"/>
+  <rect x="1" y="12" width="14" height="2" fill="#6C5B7B"/>
+  <rect x="3" y="14" width="10" height="2" fill="#6C5B7B"/>
+  <!-- Inner face -->
+  <rect x="4" y="2" width="8" height="2" fill="#F8B195"/>
+  <rect x="2" y="4" width="12" height="2" fill="#F8B195"/>
+  <rect x="2" y="6" width="12" height="2" fill="#F8B195"/>
+  <rect x="2" y="8" width="12" height="2" fill="#F8B195"/>
+  <rect x="2" y="10" width="12" height="2" fill="#F8B195"/>
+  <rect x="4" y="12" width="8" height="2" fill="#F8B195"/>
+  <!-- Hour hand -->
+  <rect x="7" y="4" width="2" height="4" fill="#355C7D"/>
+  <!-- Minute hand -->
+  <rect x="8" y="3" width="3" height="2" fill="#C06C84"/>
+  <!-- Center dot -->
+  <rect x="7" y="7" width="2" height="2" fill="#F67280"/>
+</svg>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <script>
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-btn');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+    </script>
+    <style>
+        .profile-menu-container {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-md);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-decoration: none;
+            border-bottom: 2px solid var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .profile-dropdown a:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown .logout-btn {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <nav class="pixel-nav">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link">INICIO</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link">TIENDA</a>
+                
+                <div class="profile-menu-container">
+                    <button id="profile-btn" class="profile-btn" onclick="toggleProfileMenu()">
+                        <img src="/img/pixel/shield.svg" alt="" width="14" height="14">
+                        <span>MI CUENTA</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="profile-dropdown" class="profile-dropdown">
+                        <a href="/profile" class="active" style="background-color: var(--gb-peach);">PERFIL</a>
+                        <a href="/habits">HABITOS</a>
+                        <a href="/achievements">LOGROS</a>
+                        <a href="/dashboard">DATOS</a>
+                        <a href="/logout" class="logout-btn">SALIR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main style="max-width: 960px; margin: 0 auto; padding: 16px;">
+        <!-- Profile Card -->
+        <div class="pixel-card" style="margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                <div style="width: 64px; height: 64px; background: var(--gb-dark); border: 4px solid var(--gb-darkest); display: flex; align-items: center; justify-content: center;">
+                    <img src="/img/sprites/crown.svg" alt="" width="48" height="48">
+                </div>
+                <div>
+                    <h2 class="pixel-title" th:text="${user.name}">JUGADOR</h2>
+                    <p style="font-size: 8px; display: flex; align-items: center; gap: 4px;">
+                        <img src="/img/pixel/crown.svg" alt="" width="12" height="12">
+                        <span th:text="'RANGO: ' + ${profile.title}">RANGO: NOVATO</span>
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;">
+                <div class="pixel-card" style="text-align: center;">
+                    <img src="/img/pixel/star.svg" alt="" width="24" height="24" style="margin-bottom: 4px;">
+                    <p class="pixel-title" th:text="${profile.level}">1</p>
+                    <p style="font-size: 8px;">NIVEL</p>
+                </div>
+                <div class="pixel-card" style="text-align: center;">
+                    <img src="/img/pixel/sword.svg" alt="" width="24" height="24" style="margin-bottom: 4px;">
+                    <p class="pixel-title" th:text="${profile.xp}">0</p>
+                    <p style="font-size: 8px;">XP</p>
+                </div>
+                <div class="pixel-card" style="text-align: center;">
+                    <img src="/img/pixel/gem.svg" alt="" width="24" height="24" style="margin-bottom: 4px;">
+                    <p class="pixel-title" th:text="${profile.gems}">100</p>
+                    <p style="font-size: 8px;">GEMAS</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 8px; margin-bottom: 8px;">PROGRESO AL SIGUIENTE NIVEL</p>
+                <div class="pixel-progress">
+                    <div class="pixel-progress-fill" th:style="'width: ' + ${profile.xpPercentage} + '%'"></div>
+                </div>
+                <p style="font-size: 8px; margin-top: 4px;" th:text="${#numbers.formatDecimal(profile.xpPercentage, 1, 0)} + '%'">0%</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            <a href="/achievements" class="pixel-card" style="text-align: center; text-decoration: none;">
+                <img src="/img/sprites/trophy.svg" alt="" width="40" height="40" style="margin-bottom: 8px;">
+                <p class="pixel-subtitle">LOGROS</p>
+            </a>
+            <a href="/habits" class="pixel-card" style="text-align: center; text-decoration: none;">
+                <img src="/img/sprites/heart.svg" alt="" width="40" height="40" style="margin-bottom: 8px;">
+                <p class="pixel-subtitle">HABITOS</p>
+            </a>
+        </div>
+    </main>
+</body>
+</html>

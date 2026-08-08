@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-btn');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+    </script>
+    <style>
+        .profile-menu-container {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-md);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-decoration: none;
+            border-bottom: 2px solid var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .profile-dropdown a:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown .logout-btn {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <nav class="pixel-nav">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link">INICIO</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link">TIENDA</a>
+                
+                <div class="profile-menu-container">
+                    <button id="profile-btn" class="profile-btn" onclick="toggleProfileMenu()">
+                        <img src="/img/pixel/shield.svg" alt="" width="14" height="14">
+                        <span>MI CUENTA</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="profile-dropdown" class="profile-dropdown">
+                        <a href="/profile">PERFIL</a>
+                        <a href="/habits">HABITOS</a>
+                        <a href="/achievements">LOGROS</a>
+                        <a href="/dashboard" class="active" style="background-color: var(--gb-peach);">DATOS</a>
+                        <a href="/logout" class="logout-btn">SALIR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main style="max-width: 960px; margin: 0 auto; padding: 16px;">
+        <!-- Stats -->
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;">
+            <div class="pixel-card" style="text-align: center;">
+                <p class="pixel-title" id="stat-level">-</p>
+                <p style="font-size: 6px;">NIVEL</p>
+            </div>
+            <div class="pixel-card" style="text-align: center;">
+                <p class="pixel-title" id="stat-xp">-</p>
+                <p style="font-size: 6px;">XP</p>
+            </div>
+            <div class="pixel-card" style="text-align: center;">
+                <p class="pixel-title" id="stat-gems">-</p>
+                <p style="font-size: 6px;">★</p>
+            </div>
+            <div class="pixel-card" style="text-align: center;">
+                <p class="pixel-title" id="stat-streak">-</p>
+                <p style="font-size: 6px;">RACHA</p>
+            </div>
+            <div class="pixel-card" style="text-align: center;">
+                <p class="pixel-title" id="stat-total">-</p>
+                <p style="font-size: 6px;">TOTAL</p>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px;">
+            <div class="pixel-card">
+                <h3 class="pixel-subtitle" style="margin-bottom: 12px;">COMPLETADOS POR DIA</h3>
+                <canvas id="weeklyChart"></canvas>
+            </div>
+            <div class="pixel-card">
+                <h3 class="pixel-subtitle" style="margin-bottom: 12px;">PROGRESO XP</h3>
+                <canvas id="xpChart"></canvas>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+            <div class="pixel-card">
+                <h3 class="pixel-subtitle" style="margin-bottom: 12px;">POR CATEGORIA</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="pixel-card">
+                <h3 class="pixel-subtitle" style="margin-bottom: 12px;">ESTADISTICAS</h3>
+                <div style="display: grid; gap: 8px;">
+                    <div class="pixel-card" style="text-align: center;">
+                        <p class="pixel-title" id="stat-completed-today">0</p>
+                        <p style="font-size: 6px;">HOY</p>
+                    </div>
+                    <div class="pixel-card" style="text-align: center;">
+                        <p class="pixel-title" id="stat-best-streak">0</p>
+                        <p style="font-size: 6px;">MEJOR RACHA</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const [statsRes, weeklyRes, xpRes, categoryRes] = await Promise.all([
+                    fetch('/dashboard/api/stats'),
+                    fetch('/dashboard/api/weekly-completions'),
+                    fetch('/dashboard/api/xp-progress'),
+                    fetch('/dashboard/api/category-distribution')
+                ]);
+
+                const stats = await statsRes.json();
+                const weekly = await weeklyRes.json();
+                const xp = await xpRes.json();
+                const category = await categoryRes.json();
+
+                // Update stat cards
+                document.getElementById('stat-level').textContent = stats.level;
+                document.getElementById('stat-xp').textContent = stats.xp + 'XP';
+                document.getElementById('stat-gems').textContent = stats.gems + '★';
+                document.getElementById('stat-streak').textContent = stats.currentStreak + 'd';
+                document.getElementById('stat-total').textContent = stats.totalHabits;
+                document.getElementById('stat-completed-today').textContent = stats.completedToday;
+                document.getElementById('stat-best-streak').textContent = stats.bestStreak + 'd';
+
+                // Weekly chart
+                new Chart(document.getElementById('weeklyChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: weekly.labels,
+                        datasets: [{
+                            data: weekly.data,
+                            backgroundColor: '#5BAD7A'
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+
+                // XP chart
+                new Chart(document.getElementById('xpChart'), {
+                    type: 'line',
+                    data: {
+                        labels: xp.labels,
+                        datasets: [{
+                            data: xp.data,
+                            borderColor: '#F67280',
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // Category chart
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: category.labels,
+                        datasets: [{
+                            data: category.data,
+                            backgroundColor: ['#F8B195', '#F67280', '#C06C84', '#6C5B7B', '#355C7D']
+                        }]
+                    }
+                });
+
+            } catch (e) {
+                console.error('Error loading dashboard:', e);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

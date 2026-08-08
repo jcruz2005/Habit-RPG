@@ -1,0 +1,43 @@
+<div th:fragment="habitCard(habit, isCompleted, streak, returnTo)" 
+     th:attr="id='habit-' + ${habit.id}"
+     class="habit-card"
+     th:classappend="${isCompleted} ? 'completed' : ''">
+    
+    <div class="habit-card-header">
+        <div>
+            <h3 class="habit-card-title" th:text="${habit.name}">NOMBRE</h3>
+            <p class="habit-card-desc" th:text="${habit.description}">DESCRIPCION</p>
+        </div>
+        <span class="pixel-badge" th:text="${habit.category}">CATEGORIA</span>
+    </div>
+
+    <div class="habit-card-footer">
+        <div class="habit-streak">
+            <img th:if="${streak > 0}" src="/img/pixel/fire.svg" alt="" width="14" height="14">
+            <img th:if="${streak <= 0}" src="/img/pixel/potion.svg" alt="" width="14" height="14">
+            <span th:text="${streak} + ' DIAS'">0 DIAS</span>
+        </div>
+
+        <form th:hx-post="@{/api/habits/{id}/complete(id=${habit.id})}"
+              hx-swap="outerHTML"
+              th:attr="hx-target='#habit-' + ${habit.id}">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <button type="submit" class="pixel-btn pixel-btn-sm">
+                <span th:text="${isCompleted} ? '✓ LISTO' : 'COMPLETAR'">COMPLETAR</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="habit-actions">
+        <a th:href="@{/habits/{id}/edit(id=${habit.id}, from=${returnTo})}">[EDITAR]</a>
+        <form th:action="@{/habits/{id}(id=${habit.id})}" 
+              method="post" 
+              style="display: inline;"
+              onsubmit="return confirm('¿ELIMINAR?')">
+            <input type="hidden" name="_method" value="delete">
+            <input type="hidden" name="from" th:value="${returnTo}">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <button type="submit" style="color: #e74c3c; background: none; border: none; cursor: pointer; font-family: inherit; font-size: inherit;">[BORRAR]</button>
+        </form>
+    </div>
+</div>

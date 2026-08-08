@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logros - Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <script>
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-btn');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+    </script>
+    <style>
+        .achievements-container {
+            background-color: var(--gb-surface);
+            border: 4px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            padding: var(--gb-space-5);
+            margin-bottom: var(--gb-space-5);
+        }
+
+        .achievements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--gb-space-5);
+            padding-bottom: var(--gb-space-4);
+            border-bottom: 3px dashed var(--gb-teal);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--gb-space-4);
+        }
+
+        .achievement-card {
+            background-color: var(--gb-bg-light);
+            border: 3px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            padding: var(--gb-space-4);
+            transition: transform var(--gb-transition),
+                        box-shadow var(--gb-transition);
+            position: relative;
+        }
+
+        .achievement-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: var(--gb-shadow-md);
+        }
+
+        .achievement-card.unlocked {
+            background-color: var(--gb-dark);
+            border-color: var(--gb-peach);
+        }
+
+        .achievement-card.locked {
+            opacity: 0.6;
+        }
+
+        .achievement-header {
+            display: flex;
+            align-items: center;
+            gap: var(--gb-space-3);
+            margin-bottom: var(--gb-space-3);
+        }
+
+        .achievement-icon {
+            font-size: 32px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+        }
+
+        .achievement-card.unlocked .achievement-icon {
+            border-color: var(--gb-peach);
+            background-color: var(--gb-peach);
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-name {
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-teal);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .achievement-card.unlocked .achievement-name {
+            color: var(--gb-peach);
+        }
+
+        .achievement-desc {
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-text-muted);
+        }
+
+        .achievement-rewards {
+            display: flex;
+            gap: var(--gb-space-3);
+            margin-top: var(--gb-space-3);
+            padding-top: var(--gb-space-3);
+            border-top: 2px solid var(--gb-teal);
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+        }
+
+        .achievement-card.unlocked .achievement-rewards {
+            border-top-color: var(--gb-peach);
+        }
+
+        .reward-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .achievement-check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 20px;
+            color: var(--gb-success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--gb-space-8);
+            background-color: var(--gb-surface);
+            border: 3px dashed var(--gb-teal);
+            border-radius: var(--gb-border-r);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: var(--gb-space-4);
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-text-muted);
+        }
+
+        .profile-menu-container {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-md);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-decoration: none;
+            border-bottom: 2px solid var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .profile-dropdown a:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown .logout-btn {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <nav class="pixel-nav">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link">INICIO</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link">TIENDA</a>
+                
+                <div class="profile-menu-container">
+                    <button id="profile-btn" class="profile-btn" onclick="toggleProfileMenu()">
+                        <img src="/img/pixel/shield.svg" alt="" width="14" height="14">
+                        <span>MI CUENTA</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="profile-dropdown" class="profile-dropdown">
+                        <a href="/profile">PERFIL</a>
+                        <a href="/habits">HABITOS</a>
+                        <a href="/achievements" class="active" style="background-color: var(--gb-peach);">LOGROS</a>
+                        <a href="/dashboard">DATOS</a>
+                        <a href="/logout" class="logout-btn">SALIR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main style="max-width: 960px; margin: 0 auto; padding: 16px;">
+        <div class="achievements-container">
+            <div class="achievements-header">
+                <div>
+                    <h2 class="pixel-title" style="margin-bottom: 4px;">LOGROS</h2>
+                    <p style="font-size: var(--gb-fs-xs); color: var(--gb-text-muted);">Desbloquea recompensas completando misiones</p>
+                </div>
+                <div class="pixel-badge" th:text="${userAchievements.size()} + '/' + ${allAchievements.size()}">0/10</div>
+            </div>
+
+            <div class="achievements-grid">
+                <div th:each="achievement : ${allAchievements}" 
+                     class="achievement-card"
+                     th:classappend="${#lists.contains(userAchievements.![achievement.code], achievement.code)} ? 'unlocked' : 'locked'">
+                    
+                    <div class="achievement-header">
+                        <div class="achievement-icon" th:text="${achievement.icon}">🏆</div>
+                        <div class="achievement-info">
+                            <h3 class="achievement-name" th:text="${achievement.name}">LOGRO</h3>
+                            <p class="achievement-desc" th:text="${achievement.description}">DESCRIPCION</p>
+                        </div>
+                    </div>
+
+                    <div class="achievement-rewards">
+                        <div class="reward-item">
+                            <img src="/img/pixel/star.svg" alt="" width="12" height="12">
+                            <span th:text="'+' + ${achievement.xpReward} + 'XP'">+50XP</span>
+                        </div>
+                        <div class="reward-item">
+                            <img src="/img/sprites/star.svg" alt="" width="12" height="12">
+                            <span th:text="'+' + ${achievement.gemReward} + '★'">+10★</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.contains(userAchievements.![achievement.code], achievement.code)}" 
+                         class="achievement-check">
+                        <img src="/img/sprites/trophy.svg" alt="" width="16" height="16">
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(allAchievements)}" class="empty-state">
+                <img src="/img/pixel/trophy.svg" alt="" width="48" height="48" class="empty-state-icon">
+                <p class="empty-state-text">SIN LOGROS DISPONIBLES</p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

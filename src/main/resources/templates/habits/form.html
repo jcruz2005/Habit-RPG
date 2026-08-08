@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${habit.id != null ? 'Editar Hábito' : 'Nuevo Hábito'}">Formulario</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background-color: var(--gb-surface);
+            border: 4px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            padding: var(--gb-space-6);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: var(--gb-space-6);
+            padding-bottom: var(--gb-space-4);
+            border-bottom: 3px dashed var(--gb-teal);
+        }
+
+        .form-group {
+            margin-bottom: var(--gb-space-5);
+        }
+
+        .form-label {
+            display: block;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-transform: uppercase;
+            margin-bottom: var(--gb-space-2);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            background-color: var(--gb-bg-light);
+            border: 3px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            padding: var(--gb-space-3) var(--gb-space-4);
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-teal);
+            transition: border-color var(--gb-transition),
+                        box-shadow var(--gb-transition);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--gb-peach);
+            box-shadow: 0 0 0 3px rgba(248, 177, 149, 0.3);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: var(--gb-text-muted);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23355C7D' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--gb-space-4);
+            margin-top: var(--gb-space-6);
+        }
+
+        .form-actions .pixel-btn {
+            flex: 1;
+        }
+
+        .form-hint {
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-text-muted);
+            margin-top: var(--gb-space-1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="pixel-nav">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link">INICIO</a>
+                <a href="/habits" class="pixel-nav-link">HABITOS</a>
+                <a href="/profile" class="pixel-nav-link">PERFIL</a>
+                <a href="/achievements" class="pixel-nav-link">LOGROS</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link">TIENDA</a>
+                <a href="/dashboard" class="pixel-nav-link">DATOS</a>
+                <a href="/logout" class="pixel-nav-link">SALIR</a>
+            </div>
+        </div>
+    </nav>
+
+    <main style="max-width: 960px; margin: 0 auto; padding: 16px;">
+        <div class="form-container">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2 class="pixel-title" th:text="${habit.id != null ? 'EDITAR HABITO' : 'NUEVO HABITO'}">FORMULARIO</h2>
+                    <p style="font-size: var(--gb-fs-xs); color: var(--gb-text-muted); margin-top: 8px;">
+                        <span th:if="${habit.id != null}">Modifica los detalles de tu hábito</span>
+                        <span th:if="${habit.id == null}">Crea una nueva misión para tu rutina</span>
+                    </p>
+                </div>
+
+                <form th:action="${habit.id != null} ? @{/habits/{id}(id=${habit.id})} : @{/habits}"
+                      th:object="${habit}"
+                      method="post">
+                    
+                    <input type="hidden" name="from" th:value="${returnTo}">
+
+                    <div class="form-group">
+                        <label class="form-label" for="name">Nombre del hábito *</label>
+                        <input type="text" 
+                               id="name"
+                               th:field="*{name}"
+                               required
+                               class="form-input"
+                               placeholder="Ej: Meditar 10 minutos">
+                        <p class="form-hint">Un nombre claro y conciso</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="description">Descripción</label>
+                        <textarea id="description"
+                                  th:field="*{description}"
+                                  class="form-textarea"
+                                  placeholder="¿Por qué es importante este hábito?"></textarea>
+                        <p class="form-hint">Opcional: añade contexto o motivación</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="category">Categoría</label>
+                        <select id="category"
+                                th:field="*{category}"
+                                class="form-select">
+                            <option value="">Seleccionar...</option>
+                            <option value="salud">🏃 Salud</option>
+                            <option value="estudio">📚 Estudio</option>
+                            <option value="ejercicio">💪 Ejercicio</option>
+                            <option value="meditacion">🧘 Meditación</option>
+                            <option value="productividad">⚡ Productividad</option>
+                            <option value="social">👥 Social</option>
+                            <option value="otro">📌 Otro</option>
+                        </select>
+                        <p class="form-hint">Clasifica tu hábito para mejor organización</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="pixel-btn">
+                            <span th:text="${habit.id != null} ? 'ACTUALIZAR' : 'CREAR HABITO'">GUARDAR</span>
+                        </button>
+                        <a th:href="${returnTo == 'home'} ? '/home' : '/habits'" class="pixel-btn pixel-btn-secondary">CANCELAR</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

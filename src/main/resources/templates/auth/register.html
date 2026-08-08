@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+    <div class="pixel-card" style="width: 100%; max-width: 400px;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h1 class="pixel-title" style="margin-bottom: 8px;">HABIT RPG</h1>
+            <p style="font-size: 8px;">CREAR CUENTA</p>
+        </div>
+
+        <div th:if="${param.error}" class="pixel-card" style="background-color: #5a1a1a; color: var(--gb-lightest); margin-bottom: 12px; font-size: 8px;">
+            <span th:text="${param.error}">ERROR</span>
+        </div>
+
+        <form th:action="@{/register}" method="post" th:object="${user}">
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 8px; font-size: 8px;">NOMBRE</label>
+                <input type="text" th:field="*{name}" class="pixel-input" placeholder="TU NOMBRE" required>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 8px; font-size: 8px;">EMAIL</label>
+                <input type="email" th:field="*{email}" class="pixel-input" placeholder="TU@EMAIL.COM" required>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px; font-size: 8px;">CONTRASEÑA</label>
+                <input type="password" th:field="*{password}" class="pixel-input" placeholder="MINIMO 6 CARACTERES" minlength="6" required>
+            </div>
+
+            <button type="submit" class="pixel-btn pixel-btn-primary" style="width: 100%; margin-bottom: 12px;">
+                CREAR CUENTA
+            </button>
+        </form>
+
+        <div style="text-align: center; font-size: 8px;">
+            <p>¿YA TENES CUENTA?</p>
+            <a th:href="@{/login}" style="color: var(--gb-dark); margin-top: 4px; display: inline-block;">[INICIA SESION]</a>
+        </div>
+    </div>
+</body>
+</html>

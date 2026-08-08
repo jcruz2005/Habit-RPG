@@ -1,0 +1,37 @@
+# Maven
+target/
+*.jar
+*.class
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+
+# Database
+*.db
+
+# Temporary
+tmp/
+temp/
+
+# Reference images
+*.png

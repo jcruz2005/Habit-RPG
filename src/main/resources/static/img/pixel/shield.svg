@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Shield - Enhanced -->
+  <!-- Top edge -->
+  <rect x="3" y="0" width="10" height="2" fill="#6C5B7B"/>
+  <!-- Shield body -->
+  <rect x="2" y="2" width="12" height="2" fill="#355C7D"/>
+  <rect x="1" y="4" width="14" height="2" fill="#355C7D"/>
+  <rect x="1" y="6" width="14" height="2" fill="#355C7D"/>
+  <rect x="1" y="8" width="14" height="2" fill="#355C7D"/>
+  <rect x="2" y="10" width="12" height="2" fill="#355C7D"/>
+  <rect x="3" y="12" width="10" height="2" fill="#6C5B7B"/>
+  <rect x="5" y="14" width="6" height="2" fill="#6C5B7B"/>
+  <!-- Inner border -->
+  <rect x="4" y="2" width="8" height="2" fill="#F8B195"/>
+  <rect x="3" y="4" width="10" height="2" fill="#F8B195"/>
+  <rect x="3" y="6" width="10" height="2" fill="#F8B195"/>
+  <rect x="3" y="8" width="10" height="2" fill="#F8B195"/>
+  <rect x="4" y="10" width="8" height="2" fill="#F8B195"/>
+  <rect x="5" y="12" width="6" height="2" fill="#F8B195"/>
+  <!-- Center emblem -->
+  <rect x="6" y="4" width="4" height="4" fill="#C06C84"/>
+  <rect x="7" y="5" width="2" height="2" fill="#5BAD7A"/>
+  <!-- Rivets -->
+  <rect x="2" y="3" width="1" height="1" fill="#F67280"/>
+  <rect x="13" y="3" width="1" height="1" fill="#F67280"/>
+</svg>

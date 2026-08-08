@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Ghost - Enhanced -->
+  <!-- Head -->
+  <rect x="4" y="0" width="8" height="2" fill="#355C7D"/>
+  <rect x="2" y="2" width="12" height="2" fill="#355C7D"/>
+  <rect x="1" y="4" width="14" height="2" fill="#355C7D"/>
+  <!-- Eyes -->
+  <rect x="1" y="6" width="14" height="2" fill="#355C7D"/>
+  <rect x="4" y="5" width="2" height="2" fill="#F8B195"/>
+  <rect x="10" y="5" width="2" height="2" fill="#F8B195"/>
+  <!-- Pupils -->
+  <rect x="5" y="5" width="1" height="1" fill="#6C5B7B"/>
+  <rect x="11" y="5" width="1" height="1" fill="#6C5B7B"/>
+  <!-- Body -->
+  <rect x="1" y="8" width="14" height="2" fill="#6C5B7B"/>
+  <rect x="2" y="10" width="12" height="2" fill="#6C5B7B"/>
+  <rect x="3" y="12" width="10" height="2" fill="#6C5B7B"/>
+  <!-- Wispy bottom -->
+  <rect x="3" y="14" width="3" height="2" fill="#355C7D"/>
+  <rect x="7" y="14" width="2" height="2" fill="#355C7D"/>
+  <rect x="11" y="14" width="3" height="2" fill="#355C7D"/>
+  <!-- Mouth -->
+  <rect x="6" y="8" width="4" height="1" fill="#F8B195"/>
+</svg>

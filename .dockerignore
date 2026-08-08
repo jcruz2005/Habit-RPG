@@ -1,0 +1,5 @@
+.mvn/
+*.md
+.git
+.gitignore
+docker-compose.yml

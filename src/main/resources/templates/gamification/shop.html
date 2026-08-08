@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda - Habit Tracker RPG</title>
+    <link rel="stylesheet" href="/css/gameboy.css">
+    <script>
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-dropdown');
+            menu.classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('profile-dropdown');
+            const btn = document.getElementById('profile-btn');
+            if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+    </script>
+    <style>
+        .profile-menu-container {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            cursor: pointer;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            background-color: var(--gb-surface);
+            border: 3px solid var(--gb-teal);
+            border-radius: 0;
+            box-shadow: var(--gb-shadow-md);
+            min-width: 160px;
+            z-index: 100;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: left;
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-teal);
+            text-decoration: none;
+            border-bottom: 2px solid var(--gb-teal);
+            transition: background-color var(--gb-transition);
+        }
+
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .profile-dropdown a:hover {
+            background-color: var(--gb-peach);
+        }
+
+        .profile-dropdown .logout-btn {
+            color: #e74c3c;
+        }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--gb-bg-light);
+            border: 3px solid var(--gb-teal);
+            border-radius: var(--gb-border-r);
+            padding: var(--gb-space-4);
+            margin-bottom: var(--gb-space-3);
+        }
+
+        .shop-item:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: var(--gb-shadow-md);
+        }
+
+        .shop-item-info {
+            flex: 1;
+        }
+
+        .shop-item-name {
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-teal);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .shop-item-req {
+            font-size: var(--gb-fs-xs);
+            color: var(--gb-text-muted);
+        }
+
+        .shop-item-price {
+            font-family: var(--gb-font);
+            font-size: var(--gb-fs-sm);
+            color: var(--gb-peach);
+            margin-bottom: 8px;
+        }
+
+        .current-title {
+            background-color: var(--gb-success);
+            border-color: #3d8a56;
+        }
+
+        .current-title .shop-item-name {
+            color: #3d8a56;
+        }
+    </style>
+</head>
+<body>
+    <nav class="pixel-nav">
+        <div style="max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/home" class="pixel-title" style="white-space: nowrap; margin-right: 32px;">HABIT RPG</a>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="/home" class="pixel-nav-link">INICIO</a>
+                <a href="/boss" class="pixel-nav-link">BOSS</a>
+                <a href="/shop" class="pixel-nav-link active">TIENDA</a>
+                
+                <div class="profile-menu-container">
+                    <button id="profile-btn" class="profile-btn" onclick="toggleProfileMenu()">
+                        <img src="/img/pixel/shield.svg" alt="" width="14" height="14">
+                        <span>MI CUENTA</span>
+                        <span>▼</span>
+                    </button>
+                    <div id="profile-dropdown" class="profile-dropdown">
+                        <a href="/profile">PERFIL</a>
+                        <a href="/habits">HABITOS</a>
+                        <a href="/achievements">LOGROS</a>
+                        <a href="/dashboard">DATOS</a>
+                        <a href="/logout" class="logout-btn">SALIR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main style="max-width: 960px; margin: 0 auto; padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--gb-space-5);">
+            <div>
+                <h2 class="pixel-title" style="margin-bottom: 4px;">TIENDA</h2>
+                <p style="font-size: var(--gb-fs-xs); color: var(--gb-text-muted);">Comprá títulos para personalizar tu perfil</p>
+            </div>
+            <div class="pixel-badge" style="font-size: var(--gb-fs-sm); display: flex; align-items: center; gap: 4px;">
+                        <img src="/img/sprites/coin.svg" alt="" width="14" height="14">
+                <span th:text="${profile.gems}">100</span>
+            </div>
+        </div>
+
+        <!-- Current title -->
+        <div class="pixel-card" style="margin-bottom: var(--gb-space-5);">
+            <p style="font-size: var(--gb-fs-xs); color: var(--gb-text-muted); margin-bottom: var(--gb-space-2);">TU TÍTULO ACTUAL</p>
+            <p class="pixel-title" th:text="${profile.title}">NOVATO</p>
+        </div>
+
+        <!-- Titles shop -->
+        <div class="pixel-card">
+            <h3 class="pixel-subtitle" style="margin-bottom: var(--gb-space-4);">🏷️ TÍTULOS DISPONIBLES</h3>
+            
+            <div th:each="item : ${shopItems['titles']}" 
+                 class="shop-item"
+                 th:classappend="${profile.title == item['title']} ? 'current-title' : ''">
+                
+                <div class="shop-item-info">
+                    <p class="shop-item-name" th:text="${item['name']}">TITULO</p>
+                    <p class="shop-item-req" th:text="'Requiere: LV.' + ${item['required_level']}">LV.5 REQUERIDO</p>
+                </div>
+                
+                <div style="text-align: right;">
+                    <p class="shop-item-price" style="display: flex; align-items: center; justify-content: flex-end; gap: 4px;">
+                <img src="/img/sprites/coin.svg" alt="" width="14" height="14">
+                        <span th:text="${item['cost']}">50</span>
+                    </p>
+                    
+                    <th:block th:if="${profile.title == item['title']}">
+                        <span class="pixel-badge pixel-badge-success">ACTIVO</span>
+                    </th:block>
+                    
+                    <th:block th:if="${profile.title != item['title']}">
+                        <form th:action="@{/shop/buy}" method="post" style="display: inline;">
+                            <input type="hidden" name="type" value="titles">
+                            <input type="hidden" name="code" th:value="${item['code']}">
+                            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+                            <button type="submit" class="pixel-btn pixel-btn-sm" 
+                                    th:disabled="${profile.gems < item['cost'] || profile.level < item['required_level']}">
+                                COMPRAR
+                            </button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
