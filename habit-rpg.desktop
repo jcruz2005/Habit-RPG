@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Habit Tracker RPG
+Comment=Gamified habit tracker with RPG mechanics
+Exec=/opt/habit-rpg/start.sh
+Icon=/opt/habit-rpg/icon.png
+Terminal=false
+Type=Application
+Categories=Productivity;Games;
